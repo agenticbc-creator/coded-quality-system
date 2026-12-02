@@ -1,7 +1,7 @@
 // Run with: npm run test:export   (Node's built-in test runner; no database needed)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAGE_SIZE, dropSecretColumns, exportTables, tablesFromOpenApi } from "./data-export.mjs";
+import { PAGE_SIZE, dropSecretColumns, exportDocument, exportFileName, exportTables, tablesFromOpenApi } from "./data-export.mjs";
 
 function fakeApi(tables) {
   const reads = [];
@@ -48,4 +48,17 @@ test("keeps ordinary columns untouched", () => {
 test("finds the tables in the API's own description", () => {
   assert.deepEqual(tablesFromOpenApi({ definitions: { visits: {}, people: {} } }), ["people", "visits"]);
   assert.deepEqual(tablesFromOpenApi({}), []);
+});
+
+test("the download is one JSON document with the manifest and every table by name", async () => {
+  const api = fakeApi({ visits: [{ id: 1 }], people: [{ id: "p", invite_token: "t" }] });
+  const result = await exportTables(api, new Date());
+  const parsed = JSON.parse([...exportDocument(result)].join(""));
+  assert.deepEqual(Object.keys(parsed.tables), ["people", "visits"]);
+  assert.deepEqual(parsed.tables.people, [{ id: "p" }]);
+  assert.equal(parsed.manifest.tables.length, 2);
+});
+
+test("names the file after the moment it was made", () => {
+  assert.equal(exportFileName(new Date("2026-12-02T10:05:09Z")), "cqs-export-2026-12-02-10-05-09.json");
 });

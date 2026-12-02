@@ -1,7 +1,8 @@
 /**
- * Read-only data export: every table the Supabase API exposes, one JSON file per table, plus a
- * manifest. Made so CODED's portal can import this system's data (people, cohorts, visits,
- * scores, feedback, plans, approvals) into its QA & Shadowing module.
+ * Read-only data export: every table the Supabase API exposes, plus a manifest. Made so CODED's
+ * portal can import this system's data (people, cohorts, visits, scores, feedback, plans,
+ * approvals) into its QA & Shadowing module. The system owner downloads it as one JSON file from
+ * System → Data and imports (Export data); `npm run db:export` writes the same data as files.
  *
  * Nothing secret leaves: any column whose name says password, token, secret or hash is dropped
  * from every row. Supabase keeps sign-in accounts in its own `auth` schema, which is not read.
@@ -72,4 +73,26 @@ export function dropSecretColumns(rows) {
 /** Table names from the Supabase API's own description of itself (PostgREST's OpenAPI document). */
 export function tablesFromOpenApi(document) {
   return Object.keys(document.definitions || {}).sort();
+}
+
+/** The download's file name, for example cqs-export-2026-12-02-10-00-00.json. */
+export function exportFileName(now) {
+  const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  return `cqs-export-${stamp}.json`;
+}
+
+/**
+ * The export as one JSON document, `{ "manifest": ..., "tables": { "<name>": [rows] } }`, in
+ * pieces, so the download can be streamed one table at a time.
+ */
+export function* exportDocument(result) {
+  yield `{"manifest":${JSON.stringify(result.manifest)},"tables":{`;
+  let first = true;
+  for (const table of result.manifest.tables) {
+    const rows = result.files.get(table.file) || [];
+    const comma = first ? "" : ",";
+    first = false;
+    yield `${comma}${JSON.stringify(table.name)}:${JSON.stringify(rows)}`;
+  }
+  yield "}}";
 }

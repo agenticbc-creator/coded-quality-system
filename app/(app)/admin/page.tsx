@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getMe, has } from "@/lib/session";
 import { db } from "@/lib/supabase";
-import { Badge, Card, CardTitle, Field, Notice, PageHeader, StatusBadge, Table, cx, input, td } from "@/components/ui";
+import { Badge, Card, CardTitle, Field, Notice, PageHeader, StatusBadge, Table, btn, cx, input, td } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/forms";
 import { Icon } from "@/components/icons";
 import { importAvailability, importContracts, importContractors, importSessions, personAdd, programSave, personRoles, qaTemplateSave, runDailyJobs, schemaVersion, scoringTemplateSave, settingsSet } from "@/app/actions";
@@ -66,6 +66,13 @@ async function Sync({ supabase, owner, v }: { supabase: any; owner: boolean; v: 
         <Notice tone="brand">{isDemo() ? "This deployment runs on sample data." : "There is no live feed from ERPNext or the CODED App yet."} Until Portal v2 feeds this system, contractors, contracts, unavailable dates and the timetable come in through the CSV imports below; each import is listed here as a sync run.</Notice>
         {owner && <ActionForm action={runDailyJobs} className="mt-4"><Submit icon="refresh">Run daily jobs now</Submit></ActionForm>}
       </Card>
+      {owner && (
+        <Card>
+          <CardTitle icon="download" sub="Downloads every table as one file, for CODED's portal to import into its QA & Shadowing module. Evidence files are listed with links that work for 7 days. Columns named like password, token, secret or hash are left out. The file holds real people's data and private notes: send it privately and delete it after.">Export data</CardTitle>
+          {!hasServiceKey() && <Notice tone="amber" title="One setting first">Add SUPABASE_SERVICE_ROLE_KEY in Vercel (Supabase → Project Settings → API) and redeploy. Without it most rows are hidden from the export.</Notice>}
+          {hasServiceKey() && <a href="/api/export" download className={btn("secondary", "sm")}><Icon name="download" className="h-4 w-4" />Export data</a>}
+        </Card>
+      )}
       <Card pad={false} className="px-5 pb-2 pt-4">
         <Table head={["Source", "Status", "Records", "Message", "When"]}>
           {(data ?? []).map((r: any) => (

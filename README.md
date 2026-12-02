@@ -76,6 +76,8 @@ pg_cron at 06:00 Kuwait time. The release queue switches to one block per person
 
 ## Exporting the data
 
+The system owner downloads everything as one JSON file from **System → Data and imports → Export data**. It needs
+`SUPABASE_SERVICE_ROLE_KEY` set in Vercel; evidence files are listed with links that work for 7 days. From a terminal,
 `npm run db:export` copies every table into `exports/cqs-<date-time>/`: one JSON file per table and a
 `manifest.json` with row counts. Add `-- --with-files` to also copy the private `evidence` files. It only reads; columns
 named like password, token, secret or hash are left out, and Supabase's own `auth` accounts are not read. It needs
