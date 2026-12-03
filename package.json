@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "db:export": "node --env-file-if-exists=.env.local scripts/export-data.mjs",
+    "test:export": "node --test scripts/data-export.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

@@ -74,6 +74,17 @@ per-person release (`visit_release(..., p_people)`), coordinator booking, and sc
 pg_cron at 06:00 Kuwait time. The release queue switches to one block per person by itself once
 `settings.schema_version` is 9. Also turn off **Allow new users to sign up** in Supabase Auth.
 
+## Exporting the data
+
+The system owner downloads everything as one JSON file from **System → Data and imports → Export data**. It needs
+`SUPABASE_SERVICE_ROLE_KEY` set in Vercel; evidence files are listed with links that work for 7 days. From a terminal,
+`npm run db:export` copies every table into `exports/cqs-<date-time>/`: one JSON file per table and a
+`manifest.json` with row counts. Add `-- --with-files` to also copy the private `evidence` files. It only reads; columns
+named like password, token, secret or hash are left out, and Supabase's own `auth` accounts are not read. It needs
+`SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) in `.env.local`. Made so CODED's portal can import
+this data into its QA & Shadowing module. The folder holds real people's data: never commit it, and delete it after
+handing it over. `npm run test:export` runs its tests (no database needed).
+
 ## Going live (no sample data)
 
 **Live database (9 Nov 2026):** Supabase project `excvjpgpyriqcjnvdjuh` ("coded-quality", organization
